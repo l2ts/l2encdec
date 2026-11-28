@@ -31,7 +31,7 @@
     "license": "Unlicense",
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/ritsuwastaken/l2encdec.git"
+        "url": "git+https://github.com/l2ts/l2encdec.git"
     },
     "engines": {
         "node": ">=22"
