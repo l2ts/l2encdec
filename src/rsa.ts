@@ -155,12 +155,20 @@ function addPadding(input: Uint8Array): Uint8Array {
   return output;
 }
 
-function removePadding(input: Uint8Array): Uint8Array {
+function chunkStart(input: Uint8Array, offset: number, chunkSize: number): number {
+  const right = offset + BLOCK_SIZE - align4(chunkSize);
+  for (let i = offset + 4; i < right; i++)
+    if (input[i] !== 0)
+      return offset + 4;
+  return right;
+}
+
+export function removePadding(input: Uint8Array): Uint8Array {
   const chunks: Uint8Array[] = [];
   let size = 0;
   for (let offset = 0; offset + BLOCK_SIZE <= input.length; offset += BLOCK_SIZE) {
     const chunkSize = Math.min(input[offset + 3], BLOCK_BODY_SIZE);
-    const start = offset + BLOCK_SIZE - align4(chunkSize);
+    const start = chunkStart(input, offset, chunkSize);
     chunks.push(input.subarray(start, start + chunkSize));
     size += chunkSize;
   }

@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { test } from "node:test";
 import { blowfish } from "../src/blowfish.ts";
 import { decode, detectProtocol, encode, initParams, L2EncDecError, SUPPORTED_PROTOCOLS, verifyChecksum } from "../src/index.ts";
+import { removePadding } from "../src/rsa.ts";
 import { pack, unpack } from "../src/zlib.ts";
 
 const sample = Uint8Array.from({ length: 1000 }, (_, i) => (i * 31 + 7) & 0xff);
@@ -87,4 +88,15 @@ test("detectProtocol reads the header like the client", async () => {
   assert.equal(detectProtocol(header("Lineage2Ve\u0172111")), null);
   assert.equal(detectProtocol(sample), null);
   assert.equal(detectProtocol(header("Lineage2Ver111", 0).subarray(0, 27)), null);
+});
+
+test("RSA blocks with the payload right after the size are read", () => {
+  const block = new Uint8Array(128);
+  block[3] = 5;
+  block.set([1, 2, 3, 4, 5], 4);
+  assert.deepEqual(removePadding(block), Uint8Array.of(1, 2, 3, 4, 5));
+  const right = new Uint8Array(128);
+  right[3] = 5;
+  right.set([1, 2, 3, 4, 5], 120);
+  assert.deepEqual(removePadding(right), Uint8Array.of(1, 2, 3, 4, 5));
 });
